@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  name          String
+  role          String    // "family" | "caregiver" | "admin"
+  phone         String?
+  city          String?
+  verified      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  bookingsAsFamily   Booking[] @relation("FamilyBookings")
+  bookingsAsCaregiver Booking[] @relation("CaregiverBookings")
+  availability  Availability[]
+}
+
+model Booking {
+  id          String   @id @default(cuid())
+  familyId    String
+  caregiverId String
+  family      User     @relation("FamilyBookings", fields: [familyId], references: [id])
+  caregiver   User     @relation("CaregiverBookings", fields: [caregiverId], references: [id])
+  date        DateTime
+  hours       Int
+  type        String   // "companionship" | "personal-care" | "medical-support"
+  status      String   @default("pending")
+  notes       String?
+  price       Float
+  createdAt   DateTime @default(now())
+}
+
+model Availability {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  dayOfWeek   Int
+  startHour   Int
+  endHour     Int
+}
